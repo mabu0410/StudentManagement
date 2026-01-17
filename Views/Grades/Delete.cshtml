@@ -1,0 +1,48 @@
+@model StudentManagement.Models.Grade
+@{
+    ViewData["Title"] = "Xóa điểm";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow border-danger">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-exclamation-triangle me-2"></i>Xác nhận xóa
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    Bạn có chắc chắn muốn xóa điểm này? Hành động này không thể hoàn tác.
+                </div>
+                
+                <dl class="row mb-4">
+                    <dt class="col-sm-4">Sinh viên</dt>
+                    <dd class="col-sm-8"><strong>@Model.Student?.FullName</strong> (@Model.Student?.StudentCode)</dd>
+                    
+                    <dt class="col-sm-4">Môn học</dt>
+                    <dd class="col-sm-8">@Model.Subject?.SubjectName</dd>
+                    
+                    <dt class="col-sm-4">Học kỳ</dt>
+                    <dd class="col-sm-8">@Model.Semester</dd>
+                    
+                    <dt class="col-sm-4">Điểm tổng kết</dt>
+                    <dd class="col-sm-8">@(Model.TotalScore?.ToString("F2") ?? "-") (@(Model.LetterGrade ?? "-"))</dd>
+                </dl>
+                
+                <form asp-action="Delete">
+                    <input type="hidden" asp-for="Id" />
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash me-1"></i>Xóa
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>Hủy
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

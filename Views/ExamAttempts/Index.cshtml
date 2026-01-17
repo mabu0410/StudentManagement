@@ -1,0 +1,165 @@
+@model IEnumerable<StudentManagement.Models.ExamAttempt>
+@{
+    var grade = ViewBag.Grade as StudentManagement.Models.Grade;
+    ViewData["Title"] = "Lịch sử lần thi";
+    var maxAttempts = (int)ViewBag.MaxAttempts;
+    var midtermCount = (int)ViewBag.MidtermCount;
+    var finalCount = (int)ViewBag.FinalCount;
+    var canAddMidterm = (bool)ViewBag.CanAddMidterm;
+    var canAddFinal = (bool)ViewBag.CanAddFinal;
+}
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-clipboard-data me-2"></i>Thông tin điểm</h5>
+            </div>
+            <div class="card-body">
+                <dl class="mb-0">
+                    <dt>Sinh viên</dt>
+                    <dd><strong>@grade?.Student?.FullName</strong> (@grade?.Student?.StudentCode)</dd>
+                    <dt>Môn học</dt>
+                    <dd><span class="badge bg-secondary">@grade?.Subject?.SubjectCode</span> @grade?.Subject?.SubjectName</dd>
+                    <dt>Học kỳ</dt>
+                    <dd><span class="badge bg-info">@grade?.Semester</span></dd>
+                </dl>
+                <hr/>
+                <div class="row text-center">
+                    <div class="col-4">
+                        <small class="text-muted">Giữa kỳ</small>
+                        <h4>@(grade?.MidtermScore?.ToString("F1") ?? "-")</h4>
+                    </div>
+                    <div class="col-4">
+                        <small class="text-muted">Cuối kỳ</small>
+                        <h4>@(grade?.FinalScore?.ToString("F1") ?? "-")</h4>
+                    </div>
+                    <div class="col-4">
+                        <small class="text-muted">Tổng kết</small>
+                        <h4>@(grade?.TotalScore?.ToString("F2") ?? "-")</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card shadow-sm mt-3">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Số lần thi</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Giữa kỳ:</span>
+                    <span class="badge @(midtermCount >= maxAttempts ? "bg-danger" : "bg-success")">
+                        @midtermCount / @maxAttempts
+                    </span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Cuối kỳ:</span>
+                    <span class="badge @(finalCount >= maxAttempts ? "bg-danger" : "bg-success")">
+                        @finalCount / @maxAttempts
+                    </span>
+                </div>
+                <hr/>
+                <small class="text-muted">
+                    <i class="bi bi-lightbulb me-1"></i>
+                    Điểm cao nhất trong các lần thi sẽ được sử dụng.
+                </small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0"><i class="bi bi-list-ol me-2"></i>Lịch sử lần thi</h4>
+                @if (User.IsInRole("Admin") || User.IsInRole("Teacher"))
+                {
+                    <div class="btn-group">
+                        @if (canAddMidterm)
+                        {
+                            <a asp-action="Create" asp-route-gradeId="@grade?.Id" asp-route-examType="Midterm" 
+                               class="btn btn-sm btn-primary">
+                                <i class="bi bi-plus-lg me-1"></i>Thêm lần thi Giữa kỳ
+                            </a>
+                        }
+                        @if (canAddFinal)
+                        {
+                            <a asp-action="Create" asp-route-gradeId="@grade?.Id" asp-route-examType="Final" 
+                               class="btn btn-sm btn-success">
+                                <i class="bi bi-plus-lg me-1"></i>Thêm lần thi Cuối kỳ
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Lần thi</th>
+                            <th>Loại</th>
+                            <th class="text-center">Điểm</th>
+                            <th>Ngày thi</th>
+                            <th>Ghi chú</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted">
+                                    <i class="bi bi-inbox display-6 d-block mb-2"></i>
+                                    Chưa có lần thi nào
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td><span class="badge bg-secondary">Lần @item.AttemptNumber</span></td>
+                                    <td>
+                                        @if (item.ExamType == "Midterm")
+                                        {
+                                            <span class="badge bg-info">Giữa kỳ</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success">Cuối kỳ</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <strong class="fs-5">@item.Score.ToString("F1")</strong>
+                                    </td>
+                                    <td>@item.ExamDate.ToString("dd/MM/yyyy")</td>
+                                    <td>
+                                        <small class="text-muted">@(item.Notes ?? "-")</small>
+                                    </td>
+                                    <td class="text-end">
+                                        @if (User.IsInRole("Admin") || User.IsInRole("Teacher"))
+                                        {
+                                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning" title="Sửa">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a asp-controller="Grades" asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Quay lại danh sách điểm
+    </a>
+</div>

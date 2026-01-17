@@ -1,0 +1,205 @@
+﻿@{
+    ViewData["Title"] = "Trang chủ";
+    var recentStudents = ViewBag.RecentStudents as List<StudentManagement.Models.Student>;
+}
+
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="page-title">
+            <i class="bi bi-speedometer2 me-2"></i>Dashboard
+        </h1>
+        <p class="page-subtitle mb-0">Chào mừng đến với hệ thống quản lý sinh viên</p>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-lg-3">
+        <div class="card stats-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="stats-label mb-1">Tổng sinh viên</p>
+                        <h2 class="stats-number mb-0">@ViewBag.TotalStudents</h2>
+                    </div>
+                    <div class="stats-icon primary">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card stats-card success h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="stats-label mb-1">Khóa học</p>
+                        <h2 class="stats-number mb-0">@ViewBag.TotalCourses</h2>
+                    </div>
+                    <div class="stats-icon success">
+                        <i class="bi bi-book-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card stats-card warning h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="stats-label mb-1">Sinh viên mới (tháng này)</p>
+                        <h2 class="stats-number mb-0">@ViewBag.NewStudents</h2>
+                    </div>
+                    <div class="stats-icon warning">
+                        <i class="bi bi-person-plus-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card stats-card info h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="stats-label mb-1">Trạng thái hệ thống</p>
+                        <h2 class="stats-number mb-0" style="font-size: 1.25rem;">
+                            <span class="badge bg-success">Hoạt động</span>
+                        </h2>
+                    </div>
+                    <div class="stats-icon info">
+                        <i class="bi bi-activity"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-lightning-fill text-warning me-2"></i>
+                Thao tác nhanh
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <a asp-controller="Students" asp-action="Create" class="btn btn-primary w-100 py-3">
+                            <i class="bi bi-person-plus-fill fs-4 d-block mb-2"></i>
+                            Thêm sinh viên mới
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a asp-controller="Students" asp-action="Index" class="btn btn-outline-primary w-100 py-3">
+                            <i class="bi bi-list-ul fs-4 d-block mb-2"></i>
+                            Xem danh sách sinh viên
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a asp-controller="Courses" asp-action="Create" class="btn btn-outline-primary w-100 py-3">
+                            <i class="bi bi-plus-circle fs-4 d-block mb-2"></i>
+                            Thêm khóa học mới
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity & Info -->
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-clock-history me-2"></i>Sinh viên mới nhất</span>
+                <a asp-controller="Students" asp-action="Index" class="btn btn-sm btn-outline-primary">
+                    Xem tất cả
+                </a>
+            </div>
+            <div class="card-body p-0">
+                @if (recentStudents != null && recentStudents.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Mã SV</th>
+                                    <th>Họ và tên</th>
+                                    <th>Email</th>
+                                    <th>Khóa học</th>
+                                    <th>Ngày tạo</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var student in recentStudents)
+                                {
+                                    <tr>
+                                        <td><span class="badge bg-primary">@student.StudentCode</span></td>
+                                        <td>@student.FullName</td>
+                                        <td>@(student.Email ?? "--")</td>
+                                        <td>
+                                            @if (student.Course != null)
+                                            {
+                                                <span class="badge bg-success">@student.Course.CourseName</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">--</span>
+                                            }
+                                        </td>
+                                        <td>@student.CreatedAt.ToString("dd/MM/yyyy")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state py-4">
+                        <i class="bi bi-inbox fs-1 text-muted"></i>
+                        <p class="text-muted mb-0 mt-2">Chưa có sinh viên nào</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-info-circle me-2"></i>Thông tin hệ thống
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted">Phiên bản</span>
+                        <strong>1.0.0</strong>
+                    </li>
+                    <li class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted">Framework</span>
+                        <strong>.NET 8</strong>
+                    </li>
+                    <li class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted">Database</span>
+                        <strong>SQL Server</strong>
+                    </li>
+                    <li class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted">Frontend</span>
+                        <strong>Razor + Bootstrap 5</strong>
+                    </li>
+                    <li class="d-flex justify-content-between py-2">
+                        <span class="text-muted">Ngày cập nhật</span>
+                        <strong>@DateTime.Now.ToString("dd/MM/yyyy")</strong>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

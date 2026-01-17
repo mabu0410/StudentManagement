@@ -1,0 +1,104 @@
+@model StudentManagement.Models.Course
+@{
+    ViewData["Title"] = "Thêm khóa học mới";
+}
+
+<!-- Page Header -->
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-2">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Courses" asp-action="Index">Khóa học</a></li>
+            <li class="breadcrumb-item active">Thêm mới</li>
+        </ol>
+    </nav>
+    <h1 class="page-title">
+        <i class="bi bi-plus-circle me-2"></i>Thêm khóa học mới
+    </h1>
+    <p class="page-subtitle mb-0">Điền thông tin để thêm khóa học mới vào hệ thống</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-book me-2"></i>Thông tin khóa học
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                    
+                    <div class="row g-3">
+                        <!-- Course Name -->
+                        <div class="col-md-8">
+                            <label asp-for="CourseName" class="form-label"></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-book"></i></span>
+                                <input asp-for="CourseName" class="form-control" placeholder="VD: Công nghệ thông tin" />
+                            </div>
+                            <span asp-validation-for="CourseName" class="text-danger"></span>
+                        </div>
+                        
+                        <!-- Credits -->
+                        <div class="col-md-4">
+                            <label asp-for="Credits" class="form-label"></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-star"></i></span>
+                                <input asp-for="Credits" type="number" min="1" max="10" class="form-control" />
+                            </div>
+                            <span asp-validation-for="Credits" class="text-danger"></span>
+                        </div>
+                        
+                        <!-- Description -->
+                        <div class="col-12">
+                            <label asp-for="Description" class="form-label"></label>
+                            <textarea asp-for="Description" class="form-control" rows="4" 
+                                      placeholder="Mô tả chi tiết về khóa học..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <!-- Actions -->
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i> Lưu khóa học
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-lg"></i> Hủy
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-lightbulb me-2"></i>Hướng dẫn
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info mb-3">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <strong>Lưu ý:</strong> Tên khóa học là trường bắt buộc.
+                </div>
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        Số tín chỉ từ 1 đến 10
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        Mô tả tối đa 500 ký tự
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

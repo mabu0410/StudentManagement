@@ -1,0 +1,132 @@
+@model StudentManagement.Models.Course
+@{
+    ViewData["Title"] = "Chi tiết khóa học";
+}
+
+<!-- Page Header -->
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-2">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Courses" asp-action="Index">Khóa học</a></li>
+            <li class="breadcrumb-item active">Chi tiết</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row">
+    <div class="col-lg-4">
+        <!-- Course Card -->
+        <div class="card text-center mb-4">
+            <div class="card-body py-5">
+                <div class="stats-icon success mx-auto mb-3" style="width: 80px; height: 80px; font-size: 2rem;">
+                    <i class="bi bi-book"></i>
+                </div>
+                <h4 class="mb-1">@Model.CourseName</h4>
+                <p class="text-muted mb-3">
+                    <span class="badge bg-primary fs-6">@Model.Credits tín chỉ</span>
+                </p>
+            </div>
+            <div class="card-footer bg-transparent">
+                <div class="d-flex gap-2 justify-content-center">
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">
+                        <i class="bi bi-pencil"></i> Chỉnh sửa
+                    </a>
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">
+                        <i class="bi bi-trash"></i> Xóa
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-info-circle me-2"></i>Thông tin chi tiết
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <small class="text-muted d-block">Tên khóa học</small>
+                        <strong>@Model.CourseName</strong>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted d-block">Số tín chỉ</small>
+                        <strong>@Model.Credits</strong>
+                    </div>
+                    <div class="col-12">
+                        <small class="text-muted d-block">Mô tả</small>
+                        <p class="mb-0">@(Model.Description ?? "Chưa có mô tả")</p>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted d-block">Ngày tạo</small>
+                        <strong>@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Students in Course -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-people me-2"></i>Sinh viên đang học</span>
+                <span class="badge bg-primary">@(Model.Students?.Count ?? 0) sinh viên</span>
+            </div>
+            <div class="card-body p-0">
+                @if (Model.Students != null && Model.Students.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Mã SV</th>
+                                    <th>Họ và tên</th>
+                                    <th>Email</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var student in Model.Students.Take(5))
+                                {
+                                    <tr>
+                                        <td><span class="badge bg-primary">@student.StudentCode</span></td>
+                                        <td>@student.FullName</td>
+                                        <td>@(student.Email ?? "--")</td>
+                                        <td>
+                                            <a asp-controller="Students" asp-action="Details" asp-route-id="@student.Id" 
+                                               class="btn btn-sm btn-outline-secondary">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    @if (Model.Students.Count > 5)
+                    {
+                        <div class="card-body border-top text-center">
+                            <a asp-controller="Students" asp-action="Index" asp-route-courseId="@Model.Id" class="btn btn-outline-primary btn-sm">
+                                Xem tất cả @Model.Students.Count sinh viên
+                            </a>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty-state py-4">
+                        <i class="bi bi-person-x fs-1 text-muted"></i>
+                        <p class="text-muted mb-0 mt-2">Chưa có sinh viên nào trong khóa học này</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Quay lại danh sách
+    </a>
+</div>

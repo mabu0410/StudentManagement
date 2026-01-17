@@ -1,0 +1,140 @@
+@model IEnumerable<StudentManagement.Models.Grade>
+@{
+    var student = ViewBag.Student as StudentManagement.Models.Student;
+    ViewData["Title"] = $"Bảng điểm - {student?.FullName}";
+}
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-person-circle me-2"></i>Thông tin sinh viên</h5>
+            </div>
+            <div class="card-body">
+                <dl class="mb-0">
+                    <dt>Mã sinh viên</dt>
+                    <dd><span class="badge bg-secondary">@student?.StudentCode</span></dd>
+                    <dt>Họ và tên</dt>
+                    <dd><strong>@student?.FullName</strong></dd>
+                    <dt>Khóa học</dt>
+                    <dd>@(student?.Course?.CourseName ?? "-")</dd>
+                </dl>
+            </div>
+        </div>
+        
+        @if (Model.Any())
+        {
+            var gradesWithScore = Model.Where(g => g.TotalScore.HasValue).ToList();
+            <div class="card shadow-sm mt-3">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-bar-chart me-2"></i>Thống kê</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <small class="text-muted">Số môn</small>
+                            <h3>@Model.Count()</h3>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <small class="text-muted">GPA</small>
+                            <h3>@(gradesWithScore.Any() ? gradesWithScore.Average(g => g.TotalScore)?.ToString("F2") : "-")</h3>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Đạt</small>
+                            <h4 class="text-success">@Model.Count(g => g.Status == "Đạt")</h4>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Không đạt</small>
+                            <h4 class="text-danger">@Model.Count(g => g.Status == "Không đạt")</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0"><i class="bi bi-clipboard-data me-2"></i>Bảng điểm</h4>
+                @if (User.IsInRole("Admin") || User.IsInRole("Teacher"))
+                {
+                    <a asp-action="Create" asp-route-studentId="@student?.Id" class="btn btn-sm btn-primary">
+                        <i class="bi bi-plus-lg me-1"></i>Thêm điểm
+                    </a>
+                }
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Môn học</th>
+                            <th>Học kỳ</th>
+                            <th class="text-center">Giữa kỳ</th>
+                            <th class="text-center">Cuối kỳ</th>
+                            <th class="text-center">Tổng kết</th>
+                            <th class="text-center">Xếp loại</th>
+                            <th class="text-center">Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-muted">
+                                    Chưa có dữ liệu điểm
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var grade in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-secondary me-1">@grade.Subject?.SubjectCode</span>
+                                        @grade.Subject?.SubjectName
+                                    </td>
+                                    <td><span class="badge bg-info">@grade.Semester</span></td>
+                                    <td class="text-center">@(grade.MidtermScore?.ToString("F1") ?? "-")</td>
+                                    <td class="text-center">@(grade.FinalScore?.ToString("F1") ?? "-")</td>
+                                    <td class="text-center"><strong>@(grade.TotalScore?.ToString("F2") ?? "-")</strong></td>
+                                    <td class="text-center">
+                                        @if (!string.IsNullOrEmpty(grade.LetterGrade))
+                                        {
+                                            var badgeClass = grade.LetterGrade switch
+                                            {
+                                                "A" => "bg-success",
+                                                "B" => "bg-primary",
+                                                "C" => "bg-info",
+                                                "D" => "bg-warning",
+                                                _ => "bg-danger"
+                                            };
+                                            <span class="badge @badgeClass">@grade.LetterGrade</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        @if (grade.Status == "Đạt")
+                                        {
+                                            <span class="badge bg-success">Đạt</span>
+                                        }
+                                        else if (grade.Status == "Không đạt")
+                                        {
+                                            <span class="badge bg-danger">Không đạt</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Quay lại danh sách
+    </a>
+</div>

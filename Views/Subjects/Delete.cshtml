@@ -1,0 +1,48 @@
+@model StudentManagement.Models.Subject
+@{
+    ViewData["Title"] = "Xóa môn học";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow border-danger">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-exclamation-triangle me-2"></i>Xác nhận xóa
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    Bạn có chắc chắn muốn xóa môn học này? Hành động này không thể hoàn tác.
+                </div>
+                
+                <dl class="row mb-4">
+                    <dt class="col-sm-4">Mã môn học</dt>
+                    <dd class="col-sm-8"><span class="badge bg-secondary">@Model.SubjectCode</span></dd>
+                    
+                    <dt class="col-sm-4">Tên môn học</dt>
+                    <dd class="col-sm-8"><strong>@Model.SubjectName</strong></dd>
+                    
+                    <dt class="col-sm-4">Số tín chỉ</dt>
+                    <dd class="col-sm-8">@Model.Credits</dd>
+                    
+                    <dt class="col-sm-4">Khóa học</dt>
+                    <dd class="col-sm-8">@(Model.Course?.CourseName ?? "-")</dd>
+                </dl>
+                
+                <form asp-action="Delete">
+                    <input type="hidden" asp-for="Id" />
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash me-1"></i>Xóa
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>Hủy
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

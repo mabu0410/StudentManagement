@@ -1,0 +1,63 @@
+@model StudentManagement.Models.ExamAttempt
+@{
+    ViewData["Title"] = "Xóa lần thi";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow border-danger">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-exclamation-triangle me-2"></i>Xác nhận xóa
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    Bạn có chắc chắn muốn xóa lần thi này? Điểm sẽ được tính lại dựa trên các lần thi còn lại.
+                </div>
+                
+                <dl class="row mb-4">
+                    <dt class="col-sm-4">Sinh viên</dt>
+                    <dd class="col-sm-8"><strong>@Model.Grade?.Student?.FullName</strong></dd>
+                    
+                    <dt class="col-sm-4">Môn học</dt>
+                    <dd class="col-sm-8">@Model.Grade?.Subject?.SubjectName</dd>
+                    
+                    <dt class="col-sm-4">Loại thi</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.ExamType == "Midterm")
+                        {
+                            <span class="badge bg-info">Giữa kỳ</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">Cuối kỳ</span>
+                        }
+                    </dd>
+                    
+                    <dt class="col-sm-4">Lần thi thứ</dt>
+                    <dd class="col-sm-8">@Model.AttemptNumber</dd>
+                    
+                    <dt class="col-sm-4">Điểm</dt>
+                    <dd class="col-sm-8"><strong>@Model.Score.ToString("F1")</strong></dd>
+                    
+                    <dt class="col-sm-4">Ngày thi</dt>
+                    <dd class="col-sm-8">@Model.ExamDate.ToString("dd/MM/yyyy")</dd>
+                </dl>
+                
+                <form asp-action="Delete">
+                    <input type="hidden" asp-for="Id" />
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash me-1"></i>Xóa
+                        </button>
+                        <a asp-action="Index" asp-route-gradeId="@Model.GradeId" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>Hủy
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,77 @@
+@model StudentManagement.Models.ExamAttempt
+@{
+    var grade = ViewBag.Grade as StudentManagement.Models.Grade;
+    ViewData["Title"] = "Thêm lần thi";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-plus-lg me-2"></i>Thêm lần thi mới
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <div class="alert alert-info mb-4">
+                    <strong>Sinh viên:</strong> @grade?.Student?.FullName (@grade?.Student?.StudentCode)<br/>
+                    <strong>Môn học:</strong> @grade?.Subject?.SubjectName<br/>
+                    <strong>Học kỳ:</strong> @grade?.Semester
+                </div>
+                
+                <form asp-action="Create">
+                    <input type="hidden" asp-for="GradeId" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="ExamType" class="form-label"></label>
+                            <select asp-for="ExamType" class="form-select">
+                                <option value="Midterm">Giữa kỳ (Midterm)</option>
+                                <option value="Final">Cuối kỳ (Final)</option>
+                            </select>
+                            <span asp-validation-for="ExamType" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="AttemptNumber" class="form-label"></label>
+                            <input asp-for="AttemptNumber" class="form-control" readonly />
+                            <small class="text-muted">Tự động tính theo số lần thi hiện tại</small>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Score" class="form-label"></label>
+                            <input asp-for="Score" class="form-control" type="number" step="0.1" min="0" max="10" placeholder="0 - 10" />
+                            <span asp-validation-for="Score" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="ExamDate" class="form-label"></label>
+                            <input asp-for="ExamDate" class="form-control" type="date" />
+                            <span asp-validation-for="ExamDate" class="text-danger"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label asp-for="Notes" class="form-label"></label>
+                        <textarea asp-for="Notes" class="form-control" rows="2" placeholder="Ghi chú (nếu có)..."></textarea>
+                        <span asp-validation-for="Notes" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-1"></i>Lưu
+                        </button>
+                        <a asp-action="Index" asp-route-gradeId="@Model.GradeId" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>Quay lại
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
